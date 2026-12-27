@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,231 +14,203 @@
 
 <body>
 
-    <!-- Navbar -->
+    <!-- NAVBAR -->
     <header>
         <nav class="navbar">
 
             <div class="logo">
                 🌾 Smart Farmer
             </div>
+
             <button class="mobile-menu-btn" id="mobileMenuBtn"
-        aria-label="Open navigation menu"
-        aria-expanded="false">
-    ☰
-</button>
+                aria-label="Open navigation menu"
+                aria-expanded="false">
+                ☰
+            </button>
 
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="crops.html">Crops</a></li>
                 <li><a href="farmer-dashboard.html">Dashboard</a></li>
             </ul>
-<div class="nav-buttons">
-    <button class="profile-btn" id="profileBtn">
-        👤
-    </button>
-</div>
-<div id="profilePopup" class="profile-popup">
 
-    <div class="profile-card">
+            <div class="nav-buttons">
+                <button class="profile-btn" id="profileBtn">
+                    👤
+                </button>
+            </div>
 
-        <button id="closeProfile" class="close-profile">✕</button>
+            <!-- PROFILE POPUP -->
+            <div id="profilePopup" class="profile-popup">
 
-        <div class="profile-picture">👤</div>
+                <div class="profile-card">
 
-        <h2 id="profileName">User Name</h2>
+                    <button id="closeProfile" class="close-profile">✕</button>
 
-        <p>
-            <strong>Account Type:</strong>
-            <span id="profileAccountType"></span>
-        </p>
+                    <div class="profile-picture">👤</div>
 
-        <p>
-            <strong>Name:</strong>
-            <span id="profileName2"></span>
-        </p>
+                    <h2 id="profileName">User Name</h2>
 
-        <p>
-            <strong>Email:</strong>
-            <span id="profileEmail"></span>
-        </p>
+                    <p>
+                        <strong>Account Type:</strong>
+                        <span id="profileAccountType"></span>
+                    </p>
 
-        <p>
-            <strong>Phone:</strong>
-            <span id="profilePhone"></span>
-        </p>
+                    <p>
+                        <strong>Name:</strong>
+                        <span id="profileName2"></span>
+                    </p>
 
-        <p>
-            <strong>Location:</strong>
-            <span id="profileLocation">Not added</span>
-        </p>
+                    <p>
+                        <strong>Email:</strong>
+                        <span id="profileEmail"></span>
+                    </p>
 
-        <div class="profile-stat">
+                    <p>
+                        <strong>Phone:</strong>
+                        <span id="profilePhone"></span>
+                    </p>
 
-            <h3>📊 Account Statistics</h3>
+                    <p>
+                        <strong>Location:</strong>
+                        <span id="profileLocation">Not added</span>
+                    </p>
 
-            <p id="profileStats">
-                Loading...
-            </p>
+                    <div class="profile-stat">
 
-        </div>
+                        <h3>📊 Account Statistics</h3>
 
-        <button id="editProfileBtn" class="edit-profile-btn">
-            ✏️ Edit Profile
-        </button>
+                        <p id="profileStats">Loading...</p>
 
-        <button onclick="logoutUser()" class="profile-logout-btn">
-            🚪 Logout
-        </button>
+                    </div>
 
-    </div>
+                    <button id="editProfileBtn" class="edit-profile-btn">
+                        ✏️ Edit Profile
+                    </button>
 
-</div>
-<div id="editProfilePopup" class="edit-profile-popup">
+                    <button onclick="logoutUser()" class="profile-logout-btn">
+                        🚪 Logout
+                    </button>
 
-    <div class="edit-profile-card">
+                </div>
 
-        <h3>✏️ Edit Profile</h3>
+            </div>
 
-        <input
-            type="text"
-            id="editName"
-            placeholder="Name"
-        >
 
-        <input
-            type="tel"
-            id="editPhone"
-            placeholder="Phone"
-        >
+            <!-- EDIT PROFILE POPUP -->
+            <div id="editProfilePopup" class="edit-profile-popup">
 
-        <input
-            type="text"
-            id="editLocation"
-            placeholder="Location"
-        >
+                <div class="edit-profile-card">
 
-        <button id="saveProfileBtn">
-            💾 Save Changes
-        </button>
+                    <h3>✏️ Edit Profile</h3>
 
-        <button id="cancelEditBtn">
-            ❌ Cancel
-        </button>
+                    <input type="text" id="editName" placeholder="Name">
 
-    </div>
+                    <input type="tel" id="editPhone" placeholder="Phone">
 
-</div>
+                    <input type="text" id="editLocation" placeholder="Location">
+
+                    <button id="saveProfileBtn">
+                        💾 Save Changes
+                    </button>
+
+                    <button id="cancelEditBtn">
+                        ❌ Cancel
+                    </button>
+
+                </div>
+
+            </div>
 
         </nav>
     </header>
 
-    <!-- Add Crop -->
-   <section class="add-crop-section">
 
-    <!-- Dashboard Statistics -->
-    <div class="farmer-stats">
+    <!-- FARMER DASHBOARD -->
+    <section class="add-crop-section">
 
-        <div class="stat-card">
-            <h3>🌾 Total Crops</h3>
-            <p id="totalFarmerCrops">0</p>
+
+        <!-- DASHBOARD STATISTICS -->
+        <div class="farmer-stats">
+
+            <div class="stat-card">
+                <h3>🌾 Total Crops</h3>
+                <p id="totalFarmerCrops">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>📦 Total Quantity</h3>
+                <p id="totalFarmerQuantity">0</p>
+                <span>Quintal</span>
+            </div>
+
+            <div class="stat-card">
+                <h3>💰 Estimated Value</h3>
+                <p id="totalFarmerValue">₹0</p>
+            </div>
+
         </div>
 
-        <div class="stat-card">
-            <h3>📦 Total Quantity</h3>
-            <p id="totalFarmerQuantity">0</p>
-            <span>Quintal</span>
-        </div>
 
-        <div class="stat-card">
-            <h3>💰 Estimated Value</h3>
-            <p id="totalFarmerValue">₹0</p>
-        </div>
+        <!-- MY CROPS -->
+        <div class="dashboard-title">
 
-    </div>
-
-
-    <div class="dashboard-title">
-
-        <h2>My Crops</h2>
+            <h2>My Crops</h2>
 
             <button
                 class="add-crop-btn"
-                onclick="showCropForm()"
-            >
+                onclick="showCropForm()">
                 + Add New Crop
             </button>
 
         </div>
 
 
-        <!-- Add Crop Form -->
-        <div
-            id="cropForm"
-            class="crop-form"
-            style="display: none;"
-        >
+        <!-- ADD CROP FORM -->
+        <div id="cropForm" class="crop-form" style="display: none;">
 
             <h3>Add New Crop</h3>
 
             <input
                 type="text"
                 id="newCropName"
-                placeholder="Crop name"
-            >
+                placeholder="Crop name">
 
             <input
                 type="number"
                 id="newCropPrice"
-                placeholder="Price per Quintal"
-            >
+                placeholder="Price per Quintal">
 
             <input
                 type="number"
                 id="newCropQuantity"
-                placeholder="Available quantity"
-            >
+                placeholder="Available quantity">
 
             <select id="newCropCategory">
 
-                <option value="">
-                    Select Category
-                </option>
-
-                <option value="grains">
-                    Grains
-                </option>
-
-                <option value="vegetables">
-                    Vegetables
-                </option>
-
-                <option value="fruits">
-                    Fruits
-                </option>
-
-                <option value="spices">
-                    Spices
-                </option>
+                <option value="">Select Category</option>
+                <option value="grains">Grains</option>
+                <option value="vegetables">Vegetables</option>
+                <option value="fruits">Fruits</option>
+                <option value="spices">Spices</option>
 
             </select>
 
             <button
                 class="save-crop-btn"
-                onclick="addFarmerCrop()"
-            >
+                onclick="addFarmerCrop()">
                 Save Crop
             </button>
 
         </div>
 
 
-        <!-- Crop Table -->
+        <!-- CROP TABLE -->
         <div class="crop-table-container">
 
             <table class="crop-table">
 
                 <thead>
-
                     <tr>
                         <th>Crop</th>
                         <th>Category</th>
@@ -245,26 +218,175 @@
                         <th>Quantity</th>
                         <th>Status</th>
                     </tr>
-
                 </thead>
 
-               <tbody id="farmerCropTable">
-    <tr>
-        <td colspan="5" style="text-align: center; padding: 30px;">
-            🌱 No crops added yet
-        </td>
-    </tr>
-</tbody>
+                <tbody id="farmerCropTable">
 
+                    <tr>
+                        <td colspan="5"
+                            style="text-align: center; padding: 30px;">
+                            🌱 No crops added yet
+                        </td>
+                    </tr>
+
+                </tbody>
 
             </table>
 
         </div>
 
+
+        <!-- ================================= -->
+        <!-- WEATHER FORECAST -->
+        <!-- ================================= -->
+
+        <section class="weather-section">
+
+            <!-- WEATHER HEADER -->
+            <div class="weather-header">
+
+                <div>
+                    <h2>🌦️ Weather Forecast</h2>
+
+                    <p>
+                        Stay updated with weather conditions for smarter farming.
+                    </p>
+                </div>
+
+                <span class="weather-badge">
+                    LIVE WEATHER
+                </span>
+
+            </div>
+
+
+            <!-- CITY SEARCH -->
+            <div class="weather-search">
+
+                <input
+                    type="text"
+                    id="weatherCity"
+                    placeholder="🔍 Search city name...">
+
+                <button onclick="getWeather()">
+                    Search Weather
+                </button>
+
+                <button onclick="getMyLocation()">
+                    📍 My Location
+                </button>
+
+            </div>
+
+
+            <!-- CURRENT WEATHER CARD -->
+            <div id="weatherResult" class="weather-result">
+
+                <div class="weather-main">
+
+                    <div>
+
+                        <span class="weather-label">
+                            CURRENT WEATHER
+                        </span>
+
+                        <h1 id="weatherTemperature">
+                            --°C
+                        </h1>
+
+                        <h3 id="weatherDescription">
+                            🌤️ Weather Information
+                        </h3>
+
+                        <p id="weatherLocation">
+                            Enter your city to see weather details.
+                        </p>
+
+                    </div>
+
+                    <div
+                        class="weather-big-icon"
+                        id="weatherIcon">
+                        🌤️
+                    </div>
+
+                </div>
+
+
+                <!-- WEATHER DETAILS -->
+                <div class="weather-details">
+
+                    <!-- HUMIDITY -->
+                    <div class="weather-detail-card">
+
+                        <span>💧</span>
+
+                        <p>Humidity</p>
+
+                        <h3 id="weatherHumidity">
+                            --%
+                        </h3>
+
+                    </div>
+
+
+                    <!-- WIND SPEED -->
+                    <div class="weather-detail-card">
+
+                        <span>💨</span>
+
+                        <p>Wind Speed</p>
+
+                        <h3 id="weatherWind">
+                            -- km/h
+                        </h3>
+
+                    </div>
+
+
+                    <!-- RAINFALL -->
+                    <div class="weather-detail-card">
+
+                        <span>🌧️</span>
+
+                        <p>Rainfall</p>
+
+                        <h3 id="weatherRainfall">
+                            -- mm
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FIVE DAY FORECAST -->
+            <div class="forecast-heading">
+
+                <h3>📅 5-Day Weather Forecast</h3>
+
+            </div>
+
+            <div id="forecastResult" class="forecast-result">
+
+                <p>
+                    Search for a city to view its forecast.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- END WEATHER FORECAST -->
+
+
     </section>
+    <!-- END FARMER DASHBOARD -->
 
 
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer>
 
         <div class="footer-content">
@@ -284,8 +406,9 @@
     </footer>
 
 
+    <!-- EXISTING JAVASCRIPT -->
     <script src="main.js"></script>
 
 </body>
-
 </html>
+```

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Farmer AI Assistant</title>
+
+    <link rel="stylesheet" href="ai-assistant.css">
+</head>
+
+<body>
+
+<div class="ai-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="ai-sidebar" id="aiSidebar">
+
+        <div class="sidebar-header">
+            <h2>🌾 Smart Farmer</h2>
+
+            <button type="button" onclick="toggleSidebar()">✕</button>
+        </div>
+
+        <!-- New Chat -->
+        <button class="new-chat-btn" onclick="newChat()">
+            <span>＋</span> New Chat
+        </button>
+
+        <!-- Recent Chats -->
+        <div class="sidebar-title">
+            Recent Chats
+        </div>
+
+        <div id="chatHistory"></div>
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom">
+            <a href="index.html">← Back to Home</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <main class="ai-main">
+
+        <!-- TOPBAR -->
+        <header class="ai-topbar">
+
+            <button
+                type="button"
+                class="menu-btn"
+                onclick="toggleSidebar()">
+                ☰
+            </button>
+
+            <h3> Smart Farmer AI</h3>
+
+            <span class="online-status">
+                ● AI Assistant
+            </span>
+
+        </header>
+
+
+        <!-- CHAT CONTENT -->
+        <section class="chat-content">
+
+            <!-- WELCOME SCREEN -->
+            <div class="welcome-section" id="welcomeSection">
+
+               <div class="welcome-icon">
+    <svg viewBox="0 0 100 100" width="85" height="85"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+            <linearGradient id="aiGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#16a05d"/>
+                <stop offset="100%" stop-color="#075e32"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Antenna -->
+        <path d="M50 12 V23" stroke="#16a05d" stroke-width="4"
+              stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="6" fill="#f5b942"/>
+
+        <!-- Robot Head -->
+        <rect x="13" y="25" width="74" height="60" rx="20"
+              fill="url(#aiGradient)"/>
+
+        <!-- Face -->
+        <rect x="21" y="34" width="58" height="39" rx="13"
+              fill="#eafff0"/>
+
+        <!-- Eyes -->
+        <circle cx="38" cy="52" r="5" fill="#087b3e"/>
+        <circle cx="62" cy="52" r="5" fill="#087b3e"/>
+
+        <!-- Smile -->
+        <path d="M40 62 Q50 70 60 62"
+              stroke="#087b3e" stroke-width="3"
+              fill="none" stroke-linecap="round"/>
+
+        <!-- Leaf -->
+        <path d="M72 15 Q91 5 88 25 Q78 30 72 15Z"
+              fill="#8bcf50"/>
+        <path d="M74 25 L85 14"
+              stroke="#ffffff" stroke-width="1.5"
+              fill="none"/>
+    </svg>
+</div>
+
+                <h1>Hello! How can I help you today?</h1>
+
+                <p>
+                    Your intelligent farming assistant.
+                    Ask questions about crops, diseases,
+                    market prices and farming techniques.
+                </p>
+
+
+                <!-- SUGGESTIONS -->
+                <div class="suggestion-grid">
+
+                    <button onclick="useSuggestion('How can I improve crop production?')">
+
+                        <strong> Crop Guidance</strong>
+
+                        <span>
+                            Improve your crop production
+                        </span>
+
+                    </button>
+
+
+                    <button onclick="useSuggestion('How can I identify plant diseases?')">
+
+                        <strong> Plant Diseases</strong>
+
+                        <span>
+                            Understand crop health problems
+                        </span>
+
+                    </button>
+
+
+                    <button onclick="useSuggestion('How can I compare crop market prices?')">
+
+                        <strong> Market Assistance</strong>
+
+                        <span>
+                            Understand prices and selling
+                        </span>
+
+                    </button>
+
+
+                    <button onclick="useSuggestion('How can I choose good quality seeds?')">
+
+                        <strong> Farming Advice</strong>
+
+                        <span>
+                            Learn better farming practices
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHAT MESSAGES -->
+            <div
+                class="messages-container"
+                id="messagesContainer">
+            </div>
+
+        </section>
+
+<!-- Message Input -->
+<div class="chat-input-container">
+
+    <!-- Image Preview -->
+    <div id="imagePreviewContainer"
+         class="image-preview-container"
+         style="display: none;">
+
+        <img id="imagePreview" src="" alt="Selected crop image">
+
+        <button type="button"
+                onclick="removeSelectedImage()"
+                class="remove-image-btn">
+            ✕
+        </button>
+
+    </div>
+
+    <div class="chat-input-box">
+
+    <!-- Image Upload -->
+    <button type="button"
+            class="upload-btn"
+            onclick="document.getElementById('imageInput').click()"
+            title="Upload crop image">
+        ＋
+    </button>
+
+    <input
+        type="file"
+        id="imageInput"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onchange="previewSelectedImage(event)"
+    >
+
+    <!-- Message Input -->
+    <textarea
+        id="userMessage"
+        placeholder="Message Smart Farmer AI..."
+        rows="1"
+        onkeydown="handleEnter(event)"
+    ></textarea>
+
+    <!-- Send Button -->
+    <button type="button"
+            class="send-btn"
+            onclick="sendMessage()">
+        ↑
+    </button>
+
+</div>
+
+<p class="input-note">
+    Smart Farmer AI can make mistakes. Verify important agricultural advice.
+</p>
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="ai-assistant.js"></script>
+
+</body>
+</html>

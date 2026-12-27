@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - Smart Farmer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">🌾 Smart Farmer Admin</div>
+
+            <button class="admin-logout-btn" onclick="adminLogout()">
+                Logout
+            </button>
+        </nav>
+    </header>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+        <h2>🛡️ Admin Panel</h2>
+
+        <ul>
+            <li><a href="#overview">🏠 Dashboard</a></li>
+            <li><a href="#users">👥 Manage Users</a></li>
+            <li><a href="#crops">🌾 Manage Crops</a></li>
+            <li><a href="#activity">📋 Activity Log</a></li>
+            <li><a href="index.html">🌐 Visit Website</a></li>
+        </ul>
+    </aside>
+
+    <!-- Dashboard Overview -->
+   <section class="dashboard admin-page-section active" id="overview">
+
+        <h1>Welcome, Admin 🛡️</h1>
+        <p>Manage your Smart Farmer platform.</p>
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h3>Total Users</h3>
+                <h2 id="totalUsers">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Total Farmers</h3>
+                <h2 id="totalFarmers">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Total Buyers</h3>
+                <h2 id="totalBuyers">0</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Total Crops</h3>
+                <h2 id="totalCrops">0</h2>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Registered Users Section -->
+  <section class="admin-users admin-page-section" id="users">
+
+        <h2>👥 Registered Users</h2>
+
+        <p>View and manage all registered Farmers and Buyers.</p>
+
+        <!-- Search Users -->
+        <input
+            type="text"
+            id="userSearch"
+            placeholder="🔍 Search by name or email..."
+        >
+
+        <!-- Filter Users -->
+        <select id="userTypeFilter">
+            <option value="all">All Users</option>
+            <option value="farmer">Farmers</option>
+            <option value="buyer">Buyers</option>
+        </select>
+
+        <!-- Users Table -->
+        <div class="admin-table-container">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Account Type</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminUsersTable">
+                    <tr>
+                        <td colspan="6">Loading users...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- Admin Crop Management -->
+    <section class="admin-users admin-page-section" id="crops">
+
+        <h2>🌾 Crop Management</h2>
+
+        <p>View and manage crops added by farmers.</p>
+
+        <!-- Search Crops -->
+        <input
+            type="text"
+            id="cropSearch"
+            placeholder="🔍 Search crops by name..."
+        >
+
+        <!-- Crops Table -->
+        <div class="admin-table-container">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Crop Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Farmer</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminCropsTable">
+                    <tr>
+                        <td colspan="6">Loading crops...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+    <!-- Admin Activity Log -->
+<section class="admin-users admin-page-section" id="activity">
+
+    <h2>📋 Admin Activity Log</h2>
+    <p>Track recent administrator actions.</p>
+
+    <div class="admin-table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>Details</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="adminActivityTable">
+                <tr>
+                    <td colspan="3">Loading activities...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+    <!-- Admin Authentication Protection -->
+    <script>
+        (function () {
+
+            const loggedInUser =
+                JSON.parse(sessionStorage.getItem("loggedInUser"));
+
+            const adminToken =
+                sessionStorage.getItem("adminToken");
+
+            if (
+                !loggedInUser ||
+                loggedInUser.accountType !== "admin" ||
+                !adminToken
+            ) {
+                alert("Access denied! Admin login required.");
+                window.location.href = "login.html";
+            }
+
+        })();
+    </script>
+
+    <!-- Main JavaScript -->
+    <script src="main.js"></script>
+
+</body>
+</html>

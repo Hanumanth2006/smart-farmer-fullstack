@@ -3361,3 +3361,834 @@ footer {
 #cancelEditBtn {
     background: #ddd;
 }
+/* Admin Dashboard */
+
+/* ===== ADMIN DASHBOARD ===== */
+
+.dashboard {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.dashboard h1 {
+    color: #216b35;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.dashboard p {
+    color: #666;
+    font-size: 17px;
+    margin-bottom: 35px;
+}
+
+/* Dashboard Cards Layout */
+
+.dashboard .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 25px;
+    width: 100%;
+    margin: 30px auto;
+}
+
+/* Individual Cards */
+
+.dashboard .dashboard-card {
+    background: #ffffff;
+    padding: 35px 20px;
+    border-radius: 15px;
+    border-top: 5px solid #218838;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.10);
+    transition: all 0.3s ease;
+    text-align: center;
+    min-width: 0;
+}
+
+.dashboard .dashboard-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+}
+
+.dashboard .dashboard-card h3 {
+    color: #555;
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.dashboard .dashboard-card h2 {
+    color: #218838;
+    font-size: 38px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    .dashboard .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 550px) {
+    .dashboard .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard h1 {
+        font-size: 25px;
+    }
+}
+/* Admin Logout Button */
+
+.admin-logout-btn {
+    background-color: #186024;
+    color: white;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.admin-logout-btn:hover {
+    background-color: #16502bbf;
+    transform: scale(1.05);
+}
+/* Admin Registered Users Section */
+.admin-users {
+    padding: 40px 5%;
+    margin-top: 30px;
+}
+
+.admin-users h2 {
+    color: #216b35;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.admin-users p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+#userSearch {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
+.admin-table-container {
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.admin-table th {
+    background: #216b35;
+    color: white;
+    padding: 15px;
+    text-align: left;
+}
+
+.admin-table td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #eee;
+    color: #444;
+}
+
+.admin-table tr:hover {
+    background: #f1f8f2;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 768px) {
+    .admin-users {
+        padding: 25px 4%;
+    }
+}
+/* Admin Delete User Button */
+.delete-user-btn {
+    background: #558157f7;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.delete-user-btn:hover {
+    background: #c71414e1;
+    transform: scale(1.05);
+}
+
+.delete-user-btn:active {
+    transform: scale(0.95);
+}
+/* Admin User Type Filter */
+#userTypeFilter {
+    padding: 12px 15px;
+    width: 200px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 0 0 20px 10px;
+}
+
+#userTypeFilter:focus {
+    outline: none;
+    border-color: #218838;
+    box-shadow: 0 0 5px rgba(33, 136, 56, 0.3);
+}
+
+@media (max-width: 600px) {
+    #userTypeFilter {
+        width: 100%;
+        margin: 0 0 15px;
+    }
+}
+/* Admin Crop Management */
+#cropSearch {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
+#cropSearch:focus {
+    outline: none;
+    border-color: #218838;
+    box-shadow: 0 0 5px rgba(33, 136, 56, 0.3);
+}
+
+#adminCropsTable td {
+    vertical-align: middle;
+}
+
+#adminCropsTable .delete-user-btn {
+    background: #dc3545;
+    color: white;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#adminCropsTable .delete-user-btn:hover {
+    background: #b02a37;
+}
+
+#adminCropsTable tr:hover {
+    background: #f1f8f2;
+}
+/* Admin Sidebar Navigation */
+.admin-sidebar {
+    width: 240px;
+    min-height: calc(100vh - 70px);
+    background: #216b35;
+    position: fixed;
+    top: 70px;
+    left: 0;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    z-index: 100;
+}
+
+.admin-sidebar h2 {
+    color: white;
+    text-align: center;
+    font-size: 21px;
+    margin-bottom: 30px;
+}
+
+.admin-sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.admin-sidebar ul li {
+    margin-bottom: 12px;
+}
+
+.admin-sidebar ul li a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.admin-sidebar ul li a:hover {
+    background: #174d27;
+    padding-left: 22px;
+}
+
+/* Move dashboard content to the right */
+.dashboard,
+.admin-users {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    box-sizing: border-box;
+}
+
+/* Responsive Sidebar */
+@media (max-width: 768px) {
+    .admin-sidebar {
+        position: relative;
+        top: 0;
+        width: 100%;
+        min-height: auto;
+    }
+
+    .admin-sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .admin-sidebar ul li {
+        margin: 0;
+    }
+
+    .dashboard,
+    .admin-users {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+/* Reduce Admin Dashboard Spacing */
+.dashboard {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.admin-users {
+    padding-top: 25px;
+    margin-top: 10px;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 85px;
+}
+/* Admin Page Navigation */
+
+.admin-page-section {
+    display: none;
+}
+
+.admin-page-section.active {
+    display: block;
+}
+/* ADMIN DASHBOARD LAYOUT FIX */
+
+/* Sidebar */
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 278px;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+/* Hide all admin sections */
+.admin-page-section {
+    display: none !important;
+}
+
+/* Show only selected section */
+.admin-page-section.active {
+    display: block !important;
+}
+
+/* Main content positioning */
+.admin-page-section {
+    margin-left: 300px;
+    padding: 35px;
+    box-sizing: border-box;
+}
+
+/* Dashboard cards */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+
+    .admin-sidebar {
+        width: 200px;
+    }
+
+    .admin-page-section {
+        margin-left: 200px;
+        padding: 15px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+/* Admin Navbar Fix */
+
+body:has(.admin-sidebar) .navbar {
+    margin-left: 278px;
+    width: calc(100% - 278px);
+    box-sizing: border-box;
+}
+.admin-page-section {
+    display: none !important;
+}
+
+.admin-page-section.active {
+    display: block !important;
+}
+/* =================================
+   SMART FARMER - WEATHER FORECAST
+================================= */
+
+.weather-section {
+    width: 100%;
+    margin: 35px 0;
+    padding: 30px;
+    box-sizing: border-box;
+    background: #f1f8f2;
+    border: 1px solid #dcebdd;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 60, 20, 0.08);
+}
+
+/* WEATHER HEADER */
+
+.weather-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.weather-header h2 {
+    color: #174d35;
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.weather-header p {
+    color: #68796c;
+    font-size: 15px;
+    margin: 0;
+}
+
+.weather-badge {
+    background: #d5f2dc;
+    color: #19743a;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* SEARCH BAR */
+
+.weather-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.weather-search input {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px 16px;
+    border: 1px solid #cbdcca;
+    border-radius: 10px;
+    background: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.weather-search input:focus {
+    border-color: #278343;
+    box-shadow: 0 0 0 3px rgba(39, 131, 67, 0.12);
+}
+
+.weather-search button {
+    padding: 13px 20px;
+    background: #23833e;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.weather-search button:hover {
+    background: #145c2c;
+    transform: translateY(-2px);
+}
+
+/* MAIN WEATHER CARD */
+
+.weather-result {
+    background: linear-gradient(120deg, #155d35, #319653);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    min-height: 180px;
+}
+
+.weather-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.weather-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #d4f5dc;
+}
+
+.weather-main h1 {
+    font-size: 55px;
+    margin: 12px 0;
+    color: white;
+}
+
+.weather-main h3 {
+    font-size: 20px;
+    margin: 5px 0;
+    color: white;
+}
+
+.weather-main p {
+    font-size: 14px;
+    color: #e2f5e6;
+    margin-top: 8px;
+}
+
+.weather-big-icon {
+    font-size: 85px;
+}
+
+/* WEATHER DETAILS */
+
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.weather-detail-card {
+    background: white;
+    color: #244c32;
+    padding: 20px;
+    text-align: center;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
+}
+
+.weather-detail-card:hover {
+    transform: translateY(-5px);
+}
+
+.weather-detail-card span {
+    font-size: 30px;
+}
+
+.weather-detail-card p {
+    color: #718075;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.weather-detail-card h3 {
+    color: #174d35;
+    font-size: 22px;
+    margin: 0;
+}
+
+/* FIVE DAY FORECAST */
+
+.forecast-heading h3 {
+    color: #174d35;
+    font-size: 21px;
+    margin: 28px 0 18px;
+}
+
+.forecast-result {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.forecast-result > p {
+    grid-column: 1 / -1;
+    color: #68796c;
+}
+
+/* INDIVIDUAL FORECAST CARDS */
+
+.forecast-card {
+    background: white;
+    padding: 20px 10px;
+    border-radius: 14px;
+    text-align: center;
+    border: 1px solid #e1ebe1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.forecast-card h4 {
+    color: #174d35;
+    margin: 5px 0 12px;
+}
+
+.forecast-card .forecast-icon {
+    font-size: 32px;
+}
+
+.forecast-card p {
+    color: #68796c;
+    font-size: 13px;
+}
+
+.forecast-card h3 {
+    color: #23833e;
+    font-size: 19px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .weather-section {
+        padding: 20px;
+    }
+
+    .weather-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .weather-search {
+        flex-direction: column;
+    }
+
+    .weather-search input,
+    .weather-search button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .weather-details {
+        grid-template-columns: 1fr;
+    }
+
+    .forecast-result {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .weather-main h1 {
+        font-size: 40px;
+    }
+
+    .weather-big-icon {
+        font-size: 55px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .forecast-result {
+        grid-template-columns: 1fr;
+    }
+}
+/* FIVE DAY WEATHER FORECAST */
+
+.forecast-result {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.forecast-card {
+    background: white;
+    padding: 20px 10px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.forecast-card h4 {
+    color: #17643c;
+    font-size: 18px;
+}
+
+.forecast-icon {
+    font-size: 35px;
+    margin: 12px 0;
+}
+
+.forecast-card p {
+    margin: 8px 0;
+    color: #555;
+}
+
+.forecast-card h3 {
+    color: #17643c;
+}
+
+@media (max-width: 768px) {
+    .forecast-result {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+/* SMART FARMER AI FLOATING LOGO */
+
+.smart-ai-button {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(135deg, #08a98d, #079e83);
+
+    border: 3px solid white;
+    border-radius: 23px;
+
+    box-shadow: 0 5px 20px rgba(0, 100, 70, 0.3);
+
+    cursor: pointer;
+    z-index: 9999;
+
+    transition: all 0.3s ease;
+}
+
+.smart-ai-button svg {
+    width: 100%;
+    height: 100%;
+}
+
+.smart-ai-button:hover {
+    transform: translateY(-6px) scale(1.06);
+    box-shadow: 0 10px 25px rgba(0, 100, 70, 0.4);
+}
+
+/* Mobile Design */
+
+@media (max-width: 600px) {
+    .smart-ai-button {
+        width: 65px;
+        height: 65px;
+        right: 16px;
+        bottom: 18px;
+        border-radius: 20px;
+    }
+}
+/* AI Floating Label */
+
+.ai-tooltip {
+    position: absolute;
+    right: 0;
+    bottom: 90px;
+
+    white-space: nowrap;
+
+    background: white;
+    color: #176b35;
+
+    padding: 11px 17px;
+    border-radius: 25px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+    border: 1px solid #d9eadb;
+
+    transition: 0.3s;
+}
+
+.ai-tooltip::after {
+    content: "";
+    position: absolute;
+
+    bottom: -7px;
+    right: 27px;
+
+    width: 13px;
+    height: 13px;
+
+    background: white;
+
+    transform: rotate(45deg);
+
+    border-right: 1px solid #d9eadb;
+    border-bottom: 1px solid #d9eadb;
+}
+
+.smart-ai-button:hover .ai-tooltip {
+    background: #e8f5e9;
+    transform: translateY(-4px);
+}
+
+@media (max-width: 600px) {
+    .ai-tooltip {
+        font-size: 12px;
+        padding: 9px 13px;
+        bottom: 78px;
+    }
+}

@@ -2062,13 +2062,13 @@ function loginUser(event) {
     );
 
     if (!selectedUser) {
-        alert("Please select Farmer or Buyer.");
+        alert("Please select an account type.");
         return;
     }
 
     const accountType = selectedUser.value;
 
-    fetch("https://smart-farmer-fullstack.onrender.com/api/login", {
+   fetch("http://localhost:5000/api/login", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -2087,10 +2087,28 @@ function loginUser(event) {
     })
     .then(data => {
         alert(data.message);
-       
-sessionStorage.setItem("loggedInUser", JSON.stringify(data.user));
 
-  window.location.href = "index.html";
+        sessionStorage.setItem(
+            "loggedInUser",
+            JSON.stringify(data.user)
+        );
+       // Save JWT authentication token for all users
+sessionStorage.setItem("authToken", data.token);
+
+// Keep admin token separately for existing admin functionality
+if (data.user.accountType === "admin") {
+    sessionStorage.setItem("adminToken", data.token);
+}
+
+        if (data.user.accountType === "admin") {
+            window.location.href = "admin-dashboard.html";
+        }
+        else if (data.user.accountType === "farmer") {
+            window.location.href = "farmer-dashboard.html";
+        }
+        else if (data.user.accountType === "buyer") {
+            window.location.href = "buyer-dashboard.html";
+        }
     })
     .catch(error => {
         alert("Invalid email, password, or account type.");
@@ -2321,7 +2339,7 @@ function registerUser(event) {
         return;
     }
 
-    fetch("https://smart-farmer-fullstack.onrender.com/api/register", {
+    fetch("http://localhost:5000/api/register", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -3137,4 +3155,676 @@ if (mobileMenuBtn && navLinks) {
         });
 
     });
+}
+// Load Admin Dashboard Statistics
+function loadAdminStats() {
+
+    const token = sessionStorage.getItem("adminToken");
+
+    fetch("https://smart-farmer-fullstack.onrender.com/api/admin/stats", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(response => {
+
+        if (response.status === 403) {
+            alert("Admin access denied. Please login again.");
+            sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("loggedInUser");
+            window.location.href = "login.html";
+            return null;
+        }
+
+        return response.json();
+    })
+    .then(data => {
+
+        if (!data) return;
+
+        document.getElementById("totalUsers").textContent =
+            data.totalUsers;
+
+        document.getElementById("totalFarmers").textContent =
+            data.totalFarmers;
+
+        document.getElementById("totalBuyers").textContent =
+            data.totalBuyers;
+
+        document.getElementById("totalCrops").textContent =
+            data.totalCrops;
+
+    })
+    .catch(error => {
+        console.log("Admin statistics error:", error);
+    });
+}
+
+// Load statistics only on Admin Dashboard
+if (document.getElementById("totalUsers")) {
+    loadAdminStats();
+}
+// Admin Logout
+function adminLogout() {
+
+    sessionStorage.removeItem("loggedInUser");
+    sessionStorage.removeItem("adminToken");
+
+    alert("Admin logged out successfully!");
+
+    window.location.href = "login.html";
+}
+// Admin - Load Registered Users
+function loadAdminUsers() {
+
+    const table = document.getElementById("adminUsersTable");
+
+    if (!table) return;
+
+    const token = sessionStorage.getItem("adminToken");
+
+    fetch("https://smart-farmer-fullstack.onrender.com/api/admin/users", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to load users");
+        }
+
+        return response.json();
+    })
+    .then(users => {
+
+        table.innerHTML = "";
+
+        if (users.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="5">No registered users found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+     function displayUsers(filteredUsers) {
+    table.innerHTML = "";
+
+    if (filteredUsers.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="6">No users found.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    filteredUsers.forEach(user => {
+        table.innerHTML += `
+            <tr>
+                <td>${user.name}</td>
+                <td>${user.email}</td>
+                <td>${user.phone || "-"}</td>
+                <td>${user.location || "-"}</td>
+                <td>${user.accountType}</td>
+                <td>
+                    <button onclick="deleteAdminUser('${encodeURIComponent(user.email)}')"
+                    class="delete-user-btn">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+// Display all users initially
+displayUsers(users);
+
+// Search users
+const searchInput = document.getElementById("userSearch");
+
+if (searchInput) {
+
+   const typeFilter = document.getElementById("userTypeFilter");
+
+function filterUsers() {
+    const searchText = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    const selectedType = typeFilter ? typeFilter.value : "all";
+
+    const filteredUsers = users.filter(user => {
+        const matchesSearch =
+            user.name.toLowerCase().includes(searchText) ||
+            user.email.toLowerCase().includes(searchText);
+
+        const matchesType =
+            selectedType === "all" || user.accountType === selectedType;
+
+        return matchesSearch && matchesType;
+    });
+
+    displayUsers(filteredUsers);
+}
+
+if (searchInput) {
+    searchInput.addEventListener("input", filterUsers);
+}
+
+if (typeFilter) {
+    typeFilter.addEventListener("change", filterUsers);
+}
+
+filterUsers();
+
+}
+
+    })
+    .catch(error => {
+        console.log("Admin users error:", error);
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="5">Unable to load users.</td>
+            </tr>
+        `;
+    });
+}
+
+loadAdminUsers();
+// Admin - Delete User
+function deleteAdminUser(encodedEmail) {
+    const email = decodeURIComponent(encodedEmail);
+
+    if (!confirm("Are you sure you want to delete this user?")) {
+        return;
+    }
+
+    const token = sessionStorage.getItem("adminToken");
+
+    fetch(`https://smart-farmer-fullstack.onrender.com/api/admin/users/${encodeURIComponent(email)}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to delete user");
+        }
+        return response.json();
+    })
+    .then(data => {
+        alert(data.message);
+        loadAdminUsers();
+        loadAdminStats();
+    })
+    .catch(error => {
+        alert("User deletion failed!");
+        console.log(error);
+    });
+}
+// Admin - Load All Farmer Crops
+function loadAdminCrops() {
+    const table = document.getElementById("adminCropsTable");
+
+    if (!table) return;
+
+    const token = sessionStorage.getItem("adminToken");
+
+    fetch("https://smart-farmer-fullstack.onrender.com/api/admin/crops", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to load crops");
+        }
+        return response.json();
+    })
+    .then(crops => {
+        function displayCrops(filteredCrops) {
+            table.innerHTML = "";
+
+            if (filteredCrops.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6">No crops found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredCrops.forEach(crop => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${crop.name}</td>
+                        <td>${crop.category || "-"}</td>
+                        <td>₹${crop.price}</td>
+                        <td>${crop.quantity || "-"}</td>
+                        <td>${crop.farmer || crop.farmerEmail || "-"}</td>
+                       <td>
+    <button class="delete-user-btn"
+        onclick="deleteAdminCrop('${encodeURIComponent(crop.name)}', '${encodeURIComponent(crop.farmerEmail)}')">
+        Delete
+    </button>
+</td>
+                    </tr>
+                `;
+            });
+        }
+
+        displayCrops(crops);
+
+        const searchInput = document.getElementById("cropSearch");
+
+        if (searchInput) {
+            searchInput.addEventListener("input", function () {
+                const searchText = searchInput.value.toLowerCase().trim();
+
+                const filteredCrops = crops.filter(crop =>
+                    crop.name.toLowerCase().includes(searchText)
+                );
+
+                displayCrops(filteredCrops);
+            });
+        }
+    })
+    .catch(error => {
+        console.log("Admin crops error:", error);
+        table.innerHTML = `
+            <tr>
+                <td colspan="6">Unable to load crops.</td>
+            </tr>
+        `;
+    });
+}
+
+loadAdminCrops();
+// Admin - Delete Farmer Crop
+function deleteAdminCrop(encodedName, encodedEmail) {
+    const name = decodeURIComponent(encodedName);
+    const farmerEmail = decodeURIComponent(encodedEmail);
+
+    if (!confirm("Are you sure you want to delete this crop?")) {
+        return;
+    }
+
+    const token = sessionStorage.getItem("adminToken");
+
+    fetch(
+        `https://smart-farmer-fullstack.onrender.com/api/admin/crops/${encodeURIComponent(name)}/${encodeURIComponent(farmerEmail)}`,
+        {
+            method: "DELETE",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        }
+    )
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to delete crop");
+        }
+        return response.json();
+    })
+    .then(data => {
+        alert(data.message);
+        loadAdminCrops();
+    })
+    .catch(error => {
+        alert("Crop deletion failed!");
+        console.log(error);
+    });
+}
+// Load Admin Activity Log
+function loadAdminActivity() {
+
+    const table = document.getElementById("adminActivityTable");
+
+    if (!table) return;
+
+    const token = sessionStorage.getItem("adminToken");
+
+    fetch("https://smart-farmer-fullstack.onrender.com/api/admin/activity", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Unable to load activities");
+        }
+        return response.json();
+    })
+    .then(activities => {
+
+        table.innerHTML = "";
+
+        if (activities.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="3">No activities found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        activities.forEach(activity => {
+            table.innerHTML += `
+                <tr>
+                    <td>${activity.action}</td>
+                    <td>${activity.details}</td>
+                    <td>${activity.date}</td>
+                </tr>
+            `;
+        });
+
+    })
+    .catch(error => {
+        console.log("Admin activity error:", error);
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="3">Unable to load activities.</td>
+            </tr>
+        `;
+    });
+}
+
+// Call Activity Log
+loadAdminActivity();
+// Admin Sidebar Navigation
+
+document.querySelectorAll(
+    '.admin-sidebar a[href^="#"]'
+).forEach(link => {
+
+    link.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        const targetId =
+            this.getAttribute("href").substring(1);
+
+        // Hide all sections
+        document.querySelectorAll(
+            ".admin-page-section"
+        ).forEach(section => {
+            section.classList.remove("active");
+        });
+
+        // Show selected section
+        const selectedSection =
+            document.getElementById(targetId);
+
+        if (selectedSection) {
+            selectedSection.classList.add("active");
+        }
+
+    });
+
+});
+// =====================================
+// SMART FARMER - LIVE WEATHER FORECAST
+// =====================================
+
+// Convert weather codes into descriptions and icons
+function getWeatherInfo(code) {
+
+    const weatherCodes = {
+        0: ["Clear Sky", "☀️"],
+        1: ["Mainly Clear", "🌤️"],
+        2: ["Partly Cloudy", "⛅"],
+        3: ["Cloudy", "☁️"],
+        45: ["Foggy", "🌫️"],
+        48: ["Foggy", "🌫️"],
+        51: ["Light Drizzle", "🌦️"],
+        53: ["Drizzle", "🌦️"],
+        55: ["Heavy Drizzle", "🌧️"],
+        61: ["Light Rain", "🌧️"],
+        63: ["Moderate Rain", "🌧️"],
+        65: ["Heavy Rain", "🌧️"],
+        71: ["Light Snow", "🌨️"],
+        73: ["Snow", "❄️"],
+        75: ["Heavy Snow", "❄️"],
+        80: ["Rain Showers", "🌦️"],
+        81: ["Rain Showers", "🌧️"],
+        82: ["Heavy Rain Showers", "⛈️"],
+        95: ["Thunderstorm", "⛈️"],
+        96: ["Thunderstorm with Hail", "⛈️"],
+        99: ["Heavy Thunderstorm", "⛈️"]
+    };
+
+    return weatherCodes[code] || ["Unknown Weather", "🌤️"];
+}
+
+
+// Search city and get coordinates
+async function getWeather() {
+
+    const cityInput = document.getElementById("weatherCity");
+    const city = cityInput.value.trim();
+
+    if (!city) {
+        alert("Please enter a city name.");
+        return;
+    }
+
+    try {
+
+        document.getElementById("weatherLocation").textContent =
+            "Searching weather...";
+
+        const geoResponse = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+        );
+
+        if (!geoResponse.ok) {
+            throw new Error("Unable to search city.");
+        }
+
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+            alert("City not found. Please try another city.");
+            return;
+        }
+
+        const location = geoData.results[0];
+
+        await loadWeather(
+            location.latitude,
+            location.longitude,
+            location.name,
+            location.country
+        );
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to load weather. Please try again.");
+
+    }
+}
+
+
+// Get weather using latitude and longitude
+async function loadWeather(latitude, longitude, city, country) {
+
+    try {
+
+        const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=5&timezone=auto`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Weather API request failed.");
+        }
+
+        const data = await response.json();
+
+        const current = data.current;
+
+        const weather = getWeatherInfo(current.weather_code);
+
+        // Current temperature
+        document.getElementById("weatherTemperature").textContent =
+            `${Math.round(current.temperature_2m)}°C`;
+
+        // Weather description
+        document.getElementById("weatherDescription").textContent =
+            `${weather[0]}`;
+
+        // Weather icon
+        document.getElementById("weatherIcon").textContent =
+            weather[1];
+
+        // Location
+        document.getElementById("weatherLocation").textContent =
+            `${city}, ${country}`;
+
+        // Humidity
+        document.getElementById("weatherHumidity").textContent =
+            `${current.relative_humidity_2m}%`;
+
+        // Wind speed
+        document.getElementById("weatherWind").textContent =
+            `${current.wind_speed_10m} km/h`;
+
+        // Rainfall
+        document.getElementById("weatherRainfall").textContent =
+            `${current.precipitation} mm`;
+
+        // Display five-day forecast
+        displayForecast(data.daily);
+
+        // =====================================
+// SAVE WEATHER DATA FOR SMART FARMER AI
+// =====================================
+
+const weatherForAI = {
+
+    location: `${city}, ${country}`,
+
+    temperature: `${current.temperature_2m}°C`,
+
+    condition: weather[0],
+
+    humidity: `${current.relative_humidity_2m}%`,
+
+    wind: `${current.wind_speed_10m} km/h`,
+
+    rainfall: `${current.precipitation} mm`,
+
+    forecast: data.daily.time.map((date, index) => {
+
+        const forecastWeather = getWeatherInfo(
+            data.daily.weather_code[index]
+        );
+
+        return {
+            date: date,
+            condition: forecastWeather[0],
+            maxTemperature: data.daily.temperature_2m_max[index],
+            minTemperature: data.daily.temperature_2m_min[index],
+            rainfall: data.daily.precipitation_sum[index]
+        };
+
+    })
+
+};
+
+localStorage.setItem(
+    "smartFarmerWeather",
+    JSON.stringify(weatherForAI)
+);
+
+console.log("Weather data saved for Smart Farmer AI:", weatherForAI);
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to get weather information.");
+
+    }
+}
+
+
+// Display five-day forecast
+function displayForecast(daily) {
+
+    const forecastContainer =
+        document.getElementById("forecastResult");
+
+    forecastContainer.innerHTML = "";
+
+    for (let i = 0; i < daily.time.length; i++) {
+
+        const weather = getWeatherInfo(daily.weather_code[i]);
+
+        const date = new Date(daily.time[i] + "T00:00:00");
+
+        const dayName = date.toLocaleDateString("en-US", {
+            weekday: "short"
+        });
+
+        const card = document.createElement("div");
+
+        card.className = "forecast-card";
+
+        card.innerHTML = `
+            <h4>${dayName}</h4>
+
+            <div class="forecast-icon">
+                ${weather[1]}
+            </div>
+
+            <p>${weather[0]}</p>
+
+            <h3>
+                ${Math.round(daily.temperature_2m_max[i])}° /
+                ${Math.round(daily.temperature_2m_min[i])}°
+            </h3>
+
+            <p>🌧️ ${daily.precipitation_sum[i]} mm</p>
+        `;
+
+        forecastContainer.appendChild(card);
+    }
+}
+
+
+// Get weather using current location
+function getMyLocation() {
+
+    if (!navigator.geolocation) {
+        alert("Your browser does not support location.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        async function(position) {
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            await loadWeather(
+                latitude,
+                longitude,
+                "Your Current Location",
+                ""
+            );
+
+        },
+
+        function(error) {
+
+            alert(
+                "Unable to access your location. Please allow location permission."
+            );
+
+        }
+
+    );
 }
