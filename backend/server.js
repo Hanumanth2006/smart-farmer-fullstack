@@ -7,45 +7,96 @@ require("dotenv").config();
 
 // Import packages
 const express = require("express");
-const crypto = require("crypto");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const User = require("./models/User");
+const Crop = require("./models/Crop");
 const jwt = require("jsonwebtoken");
+const { rateLimit } = require("express-rate-limit");
 
 // Create Express application
 const app = express();
-// JWT AUTHENTICATION MIDDLEWARE
-function authenticateToken(req, res, next) {
+// ==========================================
+// JWT AUTHENTICATION + MONGODB USER VERIFICATION
+// ==========================================
 
-    const authHeader = req.headers["authorization"];
+async function authenticateToken(req, res, next) {
 
-    const token = authHeader && authHeader.split(" ")[1];
+    try {
 
-    if (!token) {
-        return res.status(401).json({
-            message: "Access denied. Please login first."
-        });
-    }
+        const authHeader = req.headers["authorization"];
 
-    if (!process.env.JWT_SECRET) {
-        return res.status(500).json({
-            message: "Authentication configuration error."
-        });
-    }
+        const token = authHeader && authHeader.split(" ")[1];
 
-    jwt.verify(token, process.env.JWT_SECRET, (error, decoded) => {
-
-        if (error) {
-            return res.status(403).json({
-                message: "Invalid or expired authentication token."
+        if (!token) {
+            return res.status(401).json({
+                message: "Access denied. Please login first."
             });
         }
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                message: "Authentication configuration error."
+            });
+        }
+
+        // Verify JWT token
+        let decoded;
+
+        try {
+
+            decoded = jwt.verify(
+                token,
+                process.env.JWT_SECRET
+            );
+
+        } catch (error) {
+
+            return res.status(403).json({
+                message: "Invalid or expired authentication token."
+            });
+
+        }
+
+        // Verify token contains a valid user ID and role
+        if (!decoded.sub || !decoded.role) {
+            return res.status(403).json({
+                message: "Invalid authentication token."
+            });
+        }
+
+        // Check whether user still exists in MongoDB
+        const user = await User.findById(decoded.sub)
+            .select("accountType");
+
+        if (!user) {
+            return res.status(401).json({
+                message: "Account no longer exists. Please login again."
+            });
+        }
+
+        // Verify account role against MongoDB
+        if (user.accountType !== decoded.role) {
+            return res.status(403).json({
+                message: "Account permissions have changed. Please login again."
+            });
+        }
+
+        // Authentication successful
         req.user = decoded;
 
         next();
-    });
+
+    } catch (error) {
+
+        console.error("Authentication error:", error);
+
+        return res.status(500).json({
+            message: "Authentication failed due to a server error."
+        });
+
+    }
+
 }
 const PORT = 5000;
 
@@ -126,14 +177,6 @@ let users = [];
 let farmerCrops = [];
 let adminActivityLogs = [];
 
-const admin = {
-    name: "Smart Farmer Admin",
-    email: "admin@smartfarmer.com",
-    password: "Admin@123"
-};
-
-const adminTokens = new Set();
-
 // ==========================================
 // FORMAT WEATHER INFORMATION FOR AI
 // ==========================================
@@ -184,30 +227,25 @@ function addAdminActivity(action, details) {
 
 
 // ==========================================
-// ADMIN AUTHENTICATION
+// ADMIN JWT AUTHENTICATION
 // ==========================================
 
 function verifyAdmin(req, res, next) {
 
-    const token = req.headers.authorization;
+    authenticateToken(req, res, () => {
 
-    if (!token || !token.startsWith("Bearer ")) {
+        if (req.user.role !== "admin") {
 
-        return res.status(403).json({
-            message: "Admin access denied."
-        });
-    }
+            return res.status(403).json({
+                message: "Admin access denied."
+            });
 
-    const actualToken = token.split(" ")[1];
+        }
 
-    if (!adminTokens.has(actualToken)) {
+        next();
 
-        return res.status(403).json({
-            message: "Invalid Admin token."
-        });
-    }
+    });
 
-    next();
 }
 
 
@@ -237,9 +275,36 @@ app.get("/api/test", (req, res) => {
 // GET ALL CROPS
 // ==========================================
 
-app.get("/api/crops", (req, res) => {
+app.get("/api/crops", async (req, res) => {
+    try {
+        // Get farmer-uploaded crops from MongoDB
+        const farmerCropRecords = await Crop.find()
+            .populate("farmerId", "name location")
+            .lean();
 
-    res.json([...crops, ...farmerCrops]);
+        // Format farmer crop details for the frontend
+        const formattedFarmerCrops = farmerCropRecords.map(crop => ({
+            _id: crop._id,
+            name: crop.name,
+            category: crop.category,
+            icon: crop.icon,
+            price: crop.price,
+            quantity: crop.quantity,
+            market: crop.market,
+            location: crop.location || crop.farmerId?.location || "India",
+            farmer: crop.farmerId?.name || "Farmer"
+        }));
+
+        // Combine predefined crops and farmer-uploaded crops
+        res.json([...crops, ...formattedFarmerCrops]);
+
+    } catch (error) {
+        console.error("Error fetching crops:", error);
+
+        res.status(500).json({
+            message: "Unable to load crops."
+        });
+    }
 });
 
 
@@ -330,8 +395,44 @@ app.post("/api/register", async (req, res) => {
     }
 });
 
+// ==========================================
+// INDIVIDUAL ACCOUNT LOGIN RATE LIMITER
+// ==========================================
+
+const loginLimiter = rateLimit({
+
+    windowMs: 15 * 60 * 1000, // 15 minutes
+
+    limit: 5, // Maximum 5 failed attempts per account
+
+    keyGenerator: (req) => {
+
+        const email = (req.body.email || "")
+            .trim()
+            .toLowerCase();
+
+        const accountType = (req.body.accountType || "")
+            .trim()
+            .toLowerCase();
+
+        // Each email + account type gets its own limit
+        return `${accountType}:${email}`;
+
+    },
+
+    standardHeaders: true,
+
+    legacyHeaders: false,
+
+    skipSuccessfulRequests: true,
+
+    message: {
+        message: "Too many failed login attempts. This account is temporarily locked. Please try again after 15 minutes."
+    }
+
+});
 // USER LOGIN
-app.post("/api/login", async (req, res) => {
+app.post("/api/login", loginLimiter, async (req, res) => {
 
     try {
 
@@ -343,38 +444,74 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
-        // ADMIN LOGIN - Existing logic preserved for now
-        if (accountType === "admin") {
+      // ==========================================
+// ADMIN LOGIN - MONGODB + JWT
+// ==========================================
 
-            if (
-                email.trim().toLowerCase() === admin.email &&
-                password === admin.password
-            ) {
+if (accountType === "admin") {
 
-                const token = crypto.randomBytes(32).toString("hex");
+    if (!process.env.JWT_SECRET) {
+        return res.status(500).json({
+            message: "Authentication configuration error."
+        });
+    }
 
-                adminTokens.add(token);
+    const adminUser = await User.findOne({
+        email: email.trim().toLowerCase(),
+        accountType: "admin"
+    });
 
-                addAdminActivity(
-                    "Admin Login",
-                    "Administrator logged into Smart Farmer"
-                );
+    console.log("ADMIN LOGIN DEBUG:", {
+    adminFound: Boolean(adminUser),
+    enteredEmail: email.trim().toLowerCase(),
+    databaseName: mongoose.connection.name
+});
 
-                return res.json({
-                    message: "Admin login successful!",
-                    token,
-                    user: {
-                        name: admin.name,
-                        email: admin.email,
-                        accountType: "admin"
-                    }
-                });
-            }
+    if (!adminUser) {
+        return res.status(401).json({
+            message: "Invalid admin credentials."
+        });
+    }
 
-            return res.status(401).json({
-                message: "Invalid admin credentials."
-            });
+    const passwordMatches = await bcrypt.compare(
+        password,
+        adminUser.passwordHash
+    );
+    console.log("ADMIN PASSWORD VALID:", isPasswordValid);
+
+    if (!passwordMatches) {
+        return res.status(401).json({
+            message: "Invalid admin credentials."
+        });
+    }
+
+    const token = jwt.sign(
+        {
+            sub: adminUser._id.toString(),
+            role: "admin"
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "15m"
         }
+    );
+
+    addAdminActivity(
+        "Admin Login",
+        "Administrator logged into Smart Farmer"
+    );
+
+    return res.json({
+        message: "Admin login successful!",
+        token,
+        user: {
+            id: adminUser._id,
+            name: adminUser.name,
+            email: adminUser.email,
+            accountType: "admin"
+        }
+    });
+}
 
         // VALIDATE FARMER OR BUYER
         if (!["farmer", "buyer"].includes(accountType)) {
@@ -461,26 +598,56 @@ app.post("/api/login", async (req, res) => {
 // UPDATE PROFILE
 // ==========================================
 
-app.put("/api/profile", (req, res) => {
+app.put("/api/profile", authenticateToken, async (req, res) => {
 
-    const { email, name, phone, location } = req.body;
+    try {
 
-    const user = users.find(u => u.email === email);
+        const { name, phone, location } = req.body;
 
-    if (!user) {
+        // Validate name
+        if (typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({
+                message: "Please enter a valid name."
+            });
+        }
 
-        return res.status(404).json({
-            message: "User not found."
+        // Update only the logged-in user's profile
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.sub,
+            {
+                $set: {
+                    name: name.trim(),
+                    phone: typeof phone === "string" ? phone.trim() : "",
+                    location: typeof location === "string" ? location.trim() : ""
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        ).select("-passwordHash");
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                message: "User not found."
+            });
+        }
+
+        res.json({
+            message: "Profile updated successfully! 🌾",
+            user: updatedUser
         });
+
+    } catch (error) {
+
+        console.error("Profile update error:", error);
+
+        res.status(500).json({
+            message: "Unable to update profile."
+        });
+
     }
 
-    user.name = name;
-    user.phone = phone;
-    user.location = location;
-
-    res.json({
-        message: "Profile updated successfully! 🌾"
-    });
 });
 
 
@@ -488,17 +655,26 @@ app.put("/api/profile", (req, res) => {
 // ADMIN - GET ALL USERS
 // ==========================================
 
-app.get("/api/admin/users", verifyAdmin, (req, res) => {
+app.get("/api/admin/users", verifyAdmin, async (req, res) => {
 
-    const allUsers = users.map(user => ({
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        location: user.location,
-        accountType: user.accountType
-    }));
+    try {
 
-    res.json(allUsers);
+        const allUsers = await User.find()
+            .select("-passwordHash")
+            .lean();
+
+        res.json(allUsers);
+
+    } catch (error) {
+
+        console.error("Admin users fetch error:", error);
+
+        res.status(500).json({
+            message: "Unable to fetch users."
+        });
+
+    }
+
 });
 
 
@@ -506,9 +682,33 @@ app.get("/api/admin/users", verifyAdmin, (req, res) => {
 // ADMIN - GET ALL FARMER CROPS
 // ==========================================
 
-app.get("/api/admin/crops", verifyAdmin, (req, res) => {
+app.get("/api/admin/crops", verifyAdmin, async (req, res) => {
 
-    res.json(farmerCrops);
+    try {
+
+        const allCrops = await Crop.find()
+            .populate("farmerId", "name email location")
+            .lean();
+
+        const formattedCrops = allCrops.map(crop => ({
+            ...crop,
+            farmerName: crop.farmerId?.name || "Unknown Farmer",
+            farmerEmail: crop.farmerId?.email || "",
+            farmerLocation: crop.farmerId?.location || ""
+        }));
+
+        res.json(formattedCrops);
+
+    } catch (error) {
+
+        console.error("Admin crops fetch error:", error);
+
+        res.status(500).json({
+            message: "Unable to fetch farmer crops."
+        });
+
+    }
+
 });
 
 
@@ -529,35 +729,58 @@ app.get("/api/admin/activity", verifyAdmin, (req, res) => {
 app.delete(
     "/api/admin/crops/:name/:farmerEmail",
     verifyAdmin,
-    (req, res) => {
+    async (req, res) => {
 
-        const { name, farmerEmail } = req.params;
+        try {
 
-        const originalLength = farmerCrops.length;
+            const { name, farmerEmail } = req.params;
 
-        farmerCrops = farmerCrops.filter(
-            crop =>
-                !(
-                    crop.name === name &&
-                    crop.farmerEmail === farmerEmail
-                )
-        );
-
-        if (farmerCrops.length === originalLength) {
-
-            return res.status(404).json({
-                message: "Crop not found."
+            // Find farmer
+            const farmer = await User.findOne({
+                email: farmerEmail.trim().toLowerCase(),
+                accountType: "farmer"
             });
+
+            if (!farmer) {
+                return res.status(404).json({
+                    message: "Farmer not found."
+                });
+            }
+
+            // Delete crop belonging to that farmer
+            const deletedCrop = await Crop.findOneAndDelete({
+                name: new RegExp(
+                    "^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
+                    "i"
+                ),
+                farmerId: farmer._id
+            });
+
+            if (!deletedCrop) {
+                return res.status(404).json({
+                    message: "Crop not found."
+                });
+            }
+
+            addAdminActivity(
+                "Crop Deleted",
+                `Deleted crop: ${name} by farmer: ${farmerEmail}`
+            );
+
+            res.json({
+                message: "Crop deleted successfully!"
+            });
+
+        } catch (error) {
+
+            console.error("Admin crop deletion error:", error);
+
+            res.status(500).json({
+                message: "Unable to delete crop."
+            });
+
         }
 
-        addAdminActivity(
-            "Crop Deleted",
-            `Deleted crop: ${name} by farmer: ${farmerEmail}`
-        );
-
-        res.json({
-            message: "Crop deleted successfully!"
-        });
     }
 );
 
@@ -566,156 +789,289 @@ app.delete(
 // ADMIN - DELETE USER
 // ==========================================
 
-app.delete("/api/admin/users/:email", verifyAdmin, (req, res) => {
+app.delete(
+    "/api/admin/users/:email",
+    verifyAdmin,
+    async (req, res) => {
 
-    const email = req.params.email;
+        try {
 
-    const userIndex = users.findIndex(
-        user => user.email === email
-    );
+            const email = req.params.email.trim().toLowerCase();
 
-    if (userIndex === -1) {
+            // Find and delete user from MongoDB
+            const deletedUser = await User.findOneAndDelete({
+                email: email
+            });
 
-        return res.status(404).json({
-            message: "User not found."
-        });
+            if (!deletedUser) {
+                return res.status(404).json({
+                    message: "User not found."
+                });
+            }
+
+            // If the deleted user is a farmer,
+            // delete all crops belonging to that farmer
+            if (deletedUser.accountType === "farmer") {
+
+                await Crop.deleteMany({
+                    farmerId: deletedUser._id
+                });
+
+            }
+
+            addAdminActivity(
+                "User Deleted",
+                `Deleted ${deletedUser.accountType}: ${deletedUser.name} (${email})`
+            );
+
+            res.json({
+                message: "User and associated data deleted successfully!"
+            });
+
+        } catch (error) {
+
+            console.error("Admin user deletion error:", error);
+
+            res.status(500).json({
+                message: "Unable to delete user."
+            });
+
+        }
+
     }
-
-    const deletedUser = users[userIndex];
-
-    users.splice(userIndex, 1);
-
-    addAdminActivity(
-        "User Deleted",
-        `Deleted ${deletedUser.accountType}: ${deletedUser.name} (${email})`
-    );
-
-    if (deletedUser.accountType === "farmer") {
-
-        farmerCrops = farmerCrops.filter(
-            crop => crop.farmerEmail !== email
-        );
-    }
-
-    res.json({
-        message: "User deleted successfully!"
-    });
-});
-
+);
 
 // ==========================================
 // ADMIN DASHBOARD STATISTICS
 // ==========================================
 
-app.get("/api/admin/stats", verifyAdmin, (req, res) => {
+app.get("/api/admin/stats", verifyAdmin, async (req, res) => {
 
-    const totalUsers = users.length;
+    try {
 
-    const totalFarmers = users.filter(
-        user => user.accountType === "farmer"
-    ).length;
+        const totalUsers = await User.countDocuments();
 
-    const totalBuyers = users.filter(
-        user => user.accountType === "buyer"
-    ).length;
+        const totalFarmers = await User.countDocuments({
+            accountType: "farmer"
+        });
 
-    const totalCrops = crops.length + farmerCrops.length;
+        const totalBuyers = await User.countDocuments({
+            accountType: "buyer"
+        });
 
-    res.json({
-        totalUsers,
-        totalFarmers,
-        totalBuyers,
-        totalCrops
-    });
+        const farmerUploadedCrops = await Crop.countDocuments();
+
+        const totalCrops = crops.length + farmerUploadedCrops;
+
+        res.json({
+            totalUsers,
+            totalFarmers,
+            totalBuyers,
+            totalCrops
+        });
+
+    } catch (error) {
+
+        console.error("Admin statistics error:", error);
+
+        res.status(500).json({
+            message: "Unable to load dashboard statistics."
+        });
+
+    }
+
 });
-
 
 // ==========================================
 // ADD FARMER CROP
 // ==========================================
 
-app.post("/api/crops", (req, res) => {
+app.post("/api/crops", authenticateToken, async (req, res) => {
 
-    const {
-        name,
-        price,
-        quantity,
-        category,
-        farmerEmail
-    } = req.body;
+    try {
 
-    if (!name || !price || !quantity || !category) {
+        // Only farmers can add crops
+        if (req.user.role !== "farmer") {
+            return res.status(403).json({
+                message: "Only farmers can add crops."
+            });
+        }
 
-        return res.status(400).json({
-            message: "Please fill all crop details."
+        const {
+            name,
+            price,
+            quantity,
+            category,
+            location
+        } = req.body;
+
+        // Validate required fields
+        if (
+            !name?.trim() ||
+            price === undefined ||
+            quantity === undefined ||
+            !category?.trim()
+        ) {
+            return res.status(400).json({
+                message: "Please fill all crop details."
+            });
+        }
+
+        const cropPrice = Number(price);
+        const cropQuantity = Number(quantity);
+
+        if (
+            !Number.isFinite(cropPrice) ||
+            !Number.isFinite(cropQuantity) ||
+            cropPrice <= 0 ||
+            cropQuantity <= 0
+        ) {
+            return res.status(400).json({
+                message: "Price and quantity must be valid positive numbers."
+            });
+        }
+
+        // Save crop in MongoDB
+        const newCrop = await Crop.create({
+
+            name: name.trim(),
+
+            price: cropPrice,
+
+            quantity: cropQuantity,
+
+            category: category.trim(),
+
+            farmerId: req.user.sub,
+
+            icon: "🌾",
+
+            market: "Local Market",
+
+            location: location?.trim() || "India"
+
         });
+
+        res.status(201).json({
+            message: "🌾 Crop added successfully!",
+            crop: newCrop
+        });
+
+    } catch (error) {
+
+        console.error("Error adding farmer crop:", error);
+
+        res.status(500).json({
+            message: "Unable to add crop. Please try again."
+        });
+
     }
 
-    farmerCrops.push({
-        name,
-        farmerEmail,
-        price: Number(price),
-        quantity: Number(quantity),
-        category,
-        icon: "🌾",
-        market: "Local Market",
-        location: "India",
-        farmer: "Farmer"
-    });
-
-    res.json({
-        message: "🌾 Crop added successfully!"
-    });
 });
 
 
 // ==========================================
-// GET FARMER CROPS
+// GET FARMER'S OWN CROPS
 // ==========================================
 
-app.get("/api/farmer-crops", (req, res) => {
+app.get("/api/farmer-crops", authenticateToken, async (req, res) => {
 
-    const farmerEmail = req.query.email;
+    try {
 
-    const myCrops = farmerCrops.filter(
-        crop => crop.farmerEmail === farmerEmail
-    );
+        // Only farmers can access this route
+        if (req.user.role !== "farmer") {
+            return res.status(403).json({
+                message: "Only farmers can access their crop listings."
+            });
+        }
 
-    res.json(myCrops);
+        // Fetch only crops belonging to the logged-in farmer
+        const myCrops = await Crop.find({
+            farmerId: req.user.sub
+        }).lean();
+
+        res.json(myCrops);
+
+    } catch (error) {
+
+        console.error("Error fetching farmer crops:", error);
+
+        res.status(500).json({
+            message: "Unable to fetch your crops."
+        });
+
+    }
+
 });
-
 
 // ==========================================
 // UPDATE FARMER CROP
 // ==========================================
 
-app.put("/api/crops/:name", (req, res) => {
+app.put("/api/crops/:name", authenticateToken, async (req, res) => {
 
-    const cropName = req.params.name;
-    const farmerEmail = req.query.email;
+    try {
 
-    const { price, quantity } = req.body;
+        // Only farmers can update crops
+        if (req.user.role !== "farmer") {
+            return res.status(403).json({
+                message: "Only farmers can update crops."
+            });
+        }
 
-    const crop = farmerCrops.find(
-        crop =>
-            crop.name.trim().toLowerCase() ===
-                cropName.trim().toLowerCase() &&
-            crop.farmerEmail === farmerEmail
-    );
+        const cropName = req.params.name;
 
-    if (!crop) {
+        const { price, quantity } = req.body;
 
-        return res.status(404).json({
-            message: "Crop not found."
+        const cropPrice = Number(price);
+        const cropQuantity = Number(quantity);
+
+        // Validate input
+        if (
+            !Number.isFinite(cropPrice) ||
+            !Number.isFinite(cropQuantity) ||
+            cropPrice <= 0 ||
+            cropQuantity <= 0
+        ) {
+            return res.status(400).json({
+                message: "Please enter valid price and quantity."
+            });
+        }
+
+        // Find crop belonging to the logged-in farmer
+        const crop = await Crop.findOne({
+            name: new RegExp(
+                "^" + cropName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
+                "i"
+            ),
+            farmerId: req.user.sub
         });
+
+        if (!crop) {
+            return res.status(404).json({
+                message: "Crop not found."
+            });
+        }
+
+        crop.price = cropPrice;
+        crop.quantity = cropQuantity;
+
+        await crop.save();
+
+        res.json({
+            message: "🌾 Crop updated successfully!"
+        });
+
+    } catch (error) {
+
+        console.error("Error updating farmer crop:", error);
+
+        res.status(500).json({
+            message: "Unable to update crop."
+        });
+
     }
 
-    crop.price = Number(price);
-    crop.quantity = Number(quantity);
-
-    res.json({
-        message: "🌾 Crop updated successfully!"
-    });
 });
 
 
@@ -723,34 +1079,49 @@ app.put("/api/crops/:name", (req, res) => {
 // DELETE FARMER CROP
 // ==========================================
 
-app.delete("/api/crops/:name", (req, res) => {
+app.delete("/api/crops/:name", authenticateToken, async (req, res) => {
 
-    const cropName = req.params.name;
-    const farmerEmail = req.query.email;
+    try {
 
-    const oldLength = farmerCrops.length;
+        // Only farmers can delete crops
+        if (req.user.role !== "farmer") {
+            return res.status(403).json({
+                message: "Only farmers can delete crops."
+            });
+        }
 
-    farmerCrops = farmerCrops.filter(
-        crop =>
-            !(
-                crop.name === cropName &&
-                crop.farmerEmail === farmerEmail
-            )
-    );
+        const cropName = req.params.name;
 
-    if (farmerCrops.length === oldLength) {
-
-        return res.status(404).json({
-            message: "Crop not found."
+        // Find and delete only the logged-in farmer's crop
+        const deletedCrop = await Crop.findOneAndDelete({
+            name: new RegExp(
+                "^" + cropName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
+                "i"
+            ),
+            farmerId: req.user.sub
         });
+
+        if (!deletedCrop) {
+            return res.status(404).json({
+                message: "Crop not found."
+            });
+        }
+
+        res.json({
+            message: "🌾 Crop removed successfully!"
+        });
+
+    } catch (error) {
+
+        console.error("Error deleting farmer crop:", error);
+
+        res.status(500).json({
+            message: "Unable to delete crop."
+        });
+
     }
 
-    res.json({
-        message: "🌾 Crop removed successfully!"
-    });
 });
-
-
 // ==========================================
 // SMART FARMER AI - GEMINI API
 // TEXT + CROP IMAGE ANALYSIS
