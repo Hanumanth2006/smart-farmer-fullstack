@@ -461,11 +461,7 @@ if (accountType === "admin") {
         accountType: "admin"
     });
 
-    console.log("ADMIN LOGIN DEBUG:", {
-    adminFound: Boolean(adminUser),
-    enteredEmail: email.trim().toLowerCase(),
-    databaseName: mongoose.connection.name
-});
+   
 
     if (!adminUser) {
         return res.status(401).json({
@@ -477,7 +473,6 @@ if (accountType === "admin") {
         password,
         adminUser.passwordHash
     );
-    console.log("ADMIN PASSWORD VALID:", passwordMatches);
 
     if (!passwordMatches) {
         return res.status(401).json({
