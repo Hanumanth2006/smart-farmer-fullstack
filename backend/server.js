@@ -477,7 +477,7 @@ if (accountType === "admin") {
         password,
         adminUser.passwordHash
     );
-    console.log("ADMIN PASSWORD VALID:", isPasswordValid);
+    console.log("ADMIN PASSWORD VALID:", passwordMatches);
 
     if (!passwordMatches) {
         return res.status(401).json({
